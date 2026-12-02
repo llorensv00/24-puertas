@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24 Puertas — Calendario de Adviento Personalizado</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #F8F3ED;
+      --card-cream: #FDFBF7;
+      --soft-sand: #F2EAE1;
+      --burgundy-dark: #4A0E17;
+      --burgundy-mid: #6E1423;
+      --crimson-door: #C81D37;
+      --rose-door: #E62E4D;
+      --blush-door: #F8D3DA;
+      --ivory-door: #FCF8F5;
+      --gold-grad: linear-gradient(135deg, #D9A74A 0%, #F7E1A0 48%, #C69032 100%);
+      --green-dark: #143628;
+      --green-mid: #1F513B;
+      --green-bright: #2B7A56;
+      --green-soft: #D3EAE0;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: #2C1216;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .door-card {
+      position: relative;
+      border-radius: 14px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, opacity 0.25s ease;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .door-card:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 10px 20px -6px rgba(74, 14, 23, 0.22);
+      z-index: 2;
+    }
+
+    .door-card:active {
+      transform: scale(0.97);
+    }
+
+    .door-locked {
+      cursor: not-allowed;
+    }
+    .door-locked:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    @keyframes shakeLocked {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px) rotate(-1deg); }
+      40% { transform: translateX(5px) rotate(1deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: shakeLocked 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .pattern-wrapping::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.08),
+        rgba(255, 255, 255, 0.08) 6px,
+        transparent 6px,
+        transparent 14px
+      );
+      pointer-events: none;
+    }
+
+    .pattern-night::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 236, 179, 0.32) 1px, transparent 1px),
+                        radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+      background-size: 22px 22px, 14px 14px;
+      background-position: 0 0, 7px 9px;
+      pointer-events: none;
+    }
+
+    .pattern-diecut {
+      border: 1.5px dashed rgba(255, 255, 255, 0.45) !important;
+      box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.06);
+    }
+    .pattern-diecut.door-light {
+      border: 1.5px dashed rgba(74, 14, 23, 0.25) !important;
+    }
+
+    .door-24-gold {
+      background: linear-gradient(135deg, #D5A243 0%, #F8E5A8 50%, #C68D2E 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(201, 147, 52, 0.35);
+    }
+
+    .door-24-double {
+      position: relative;
+    }
+    .door-24-double::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.55);
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .advent-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: 66px;
+      gap: 7px;
+      background-color: #24070B;
+      padding: 9px;
+      border-radius: 22px;
+      box-shadow: 0 18px 40px -12px rgba(36, 7, 11, 0.42);
+    }
+
+    .advent-grid.theme-green {
+      background-color: #0D241B;
+      box-shadow: 0 18px 40px -12px rgba(13, 36, 27, 0.42);
+    }
+
+    @media (min-width: 480px) {
+      .advent-grid {
+        grid-auto-rows: 78px;
+        gap: 9px;
+        padding: 11px;
+      }
+    }
+
+    /* Fullscreen / Large Gift View Grid */
+    body.gift-only-view .advent-grid {
+      grid-auto-rows: 78px;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 26px;
+    }
+
+    @media (min-width: 640px) {
+      body.gift-only-view .advent-grid {
+        grid-auto-rows: 98px;
+        gap: 11px;
+        padding: 14px;
+      }
+    }
+
+    .pos-7  { grid-column: 1 / 2; grid-row: 1 / 2; }
+    .pos-15 { grid-column: 2 / 3; grid-row: 1 / 2; }
+    .pos-1  { grid-column: 3 / 5; grid-row: 1 / 2; }
+    .pos-22 { grid-column: 5 / 6; grid-row: 1 / 2; }
+    .pos-10 { grid-column: 6 / 7; grid-row: 1 / 2; }
+
+    .pos-24 { grid-column: 1 / 3; grid-row: 2 / 4; }
+    .pos-4  { grid-column: 3 / 4; grid-row: 2 / 3; }
+    .pos-13 { grid-column: 4 / 5; grid-row: 2 / 4; }
+    .pos-9  { grid-column: 5 / 7; grid-row: 2 / 3; }
+
+    .pos-20 { grid-column: 3 / 4; grid-row: 3 / 4; }
+    .pos-18 { grid-column: 5 / 6; grid-row: 3 / 4; }
+    .pos-2  { grid-column: 6 / 7; grid-row: 3 / 4; }
+
+    .pos-5  { grid-column: 1 / 2; grid-row: 4 / 5; }
+    .pos-16 { grid-column: 2 / 3; grid-row: 4 / 5; }
+    .pos-11 { grid-column: 3 / 5; grid-row: 4 / 5; }
+    .pos-3  { grid-column: 5 / 6; grid-row: 4 / 6; }
+    .pos-23 { grid-column: 6 / 7; grid-row: 4 / 6; }
+
+    .pos-19 { grid-column: 1 / 2; grid-row: 5 / 7; }
+    .pos-8  { grid-column: 2 / 3; grid-row: 5 / 6; }
+    .pos-14 { grid-column: 3 / 4; grid-row: 5 / 6; }
+    .pos-12 { grid-column: 4 / 5; grid-row: 5 / 6; }
+
+    .pos-17 { grid-column: 2 / 4; grid-row: 6 / 7; }
+    .pos-6  { grid-column: 4 / 6; grid-row: 6 / 7; }
+    .pos-21 { grid-column: 6 / 7; grid-row: 6 / 7; }
+
+    .btn-gold-shimmer {
+      background: linear-gradient(90deg, #E2B86B 0%, #F7E5B8 50%, #DDA954 100%);
+      color: #4A0E17;
+      box-shadow: 0 8px 24px rgba(198, 144, 50, 0.28);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-[#4A0E17] selection:text-white">
+
+  <!-- TOP BAR (CREATOR MODE) -->
+  <header id="creatorHeader" class="sticky top-0 z-30 bg-[#F8F3ED]/90 backdrop-blur-md border-b border-[#4A0E17]/10">
+    <div class="max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#4A0E17]"></span>
+        <span class="font-serif-editorial font-bold text-lg tracking-tight text-[#4A0E17]">24puertas</span>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex items-center bg-[#EFE6DC] p-1 rounded-full border border-[#4A0E17]/10 text-xs font-semibold">
+        <button id="btnModeEdit" onclick="setAppMode('edit')" class="px-3 py-1 rounded-full transition-all bg-[#4A0E17] text-white shadow-sm">
+          Modo Creador
+        </button>
+        <button id="btnModeGift" onclick="setAppMode('gift')" class="px-3 py-1 rounded-full transition-all text-[#4A0E17]/70 hover:text-[#4A0E17]">
+          Vista Regalo
+        </button>
+      </div>
+
+      <!-- Privacy & Backup -->
+      <div class="flex items-center gap-1">
+        <button onclick="openSettingsModal()" title="Contraseña y Respaldo" class="p-2 rounded-full hover:bg-[#EFE6DC] text-[#4A0E17] transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEWPORT 1: CREATOR / FULL STUDIO -->
+  <main id="creatorMain" class="max-w-lg mx-auto px-4 pt-6 space-y-12">
+
+    <!-- HERO + CUSTOMIZER -->
+    <section id="customizerSection" class="space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h1 class="font-serif-editorial text-4xl font-bold text-[#2C1216] leading-tight">
+            Hazlo a tu <span class="italic font-normal text-[#6E1423]">manera</span>
+          </h1>
+          <p class="text-sm text-[#5C3A3F] mt-1 leading-relaxed">
+            Elige cómo será su calendario y toca una puerta para preparar su sorpresa.
+          </p>
+        </div>
+      </div>
+
+      <!-- Recipient Name Quick Bar -->
+      <div class="bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 shadow-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-1">
+          <span class="text-base">💌</span>
+          <div class="flex-1">
+            <label for="recipientInput" class="block text-[10px] uppercase tracking-wider font-bold text-[#7A5459]">Para quién es</label>
+            <input id="recipientInput" type="text" placeholder="Ej. Lucía, Mi amor, Mamá..." oninput="updateRecipientName(this.value)"
+              class="w-full bg-transparent text-sm font-semibold text-[#2C1216] focus:outline-none placeholder:text-[#B59A9E]" />
+          </div>
+        </div>
+        <button onclick="openEnvelopePreview()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F2EAE1] text-[#4A0E17] hover:bg-[#E7DACB] transition-colors shrink-0">
+          Ver sobre ✨
+        </button>
+      </div>
+
+      <!-- Customization Card -->
+      <div id="builderControls" class="bg-[#FDFBF7] rounded-3xl p-5 border border-[#4A0E17]/10 shadow-sm space-y-4">
+        <div>
+          <p class="font-serif-editorial font-bold text-base text-[#2C1216] mb-2">Diseño</p>
+          <div class="flex flex-wrap gap-2" id="designOptions">
+            <button data-design="liso" onclick="setDesign('liso')" class="pill-opt flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              <span class="w-2.5 h-2.5 rounded-sm bg-[#C81D37]"></span> Liso
+            </button>
+            <button data-design="papel" onclick="setDesign('papel')" class="pill-opt flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              <span>🎁</span> Papel de regalo
+            </button>
+            <button data-design="noche" onclick="setDesign('noche')" class="pill-opt flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              <span>✨</span> Noche de Navidad
+            </button>
+            <button data-design="troquelado" onclick="setDesign('troquelado')" class="pill-opt flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              <span>▢</span> Troquelado
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="font-serif-editorial font-bold text-base text-[#2C1216] mb-2">Color</p>
+          <div class="flex flex-wrap gap-2" id="colorOptions">
+            <button data-color="rojo" onclick="setColor('rojo')" class="pill-opt flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#C81D37]"></span> Rojo
+            </button>
+            <button data-color="verde" onclick="setColor('verde')" class="pill-opt flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#2B7A56]"></span> Verde
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="font-serif-editorial font-bold text-base text-[#2C1216] mb-2">Puerta 24</p>
+          <div class="flex flex-wrap gap-2" id="door24Options">
+            <button data-d24="lazo" onclick="setDoor24Style('lazo')" class="pill-opt flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              <span>🎀</span> Con lazo
+            </button>
+            <button data-d24="dorada" onclick="setDoor24Style('dorada')" class="pill-opt flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              <span>✦</span> Dorada
+            </button>
+            <button data-d24="doble" onclick="setDoor24Style('doble')" class="pill-opt flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">
+              <span>🚪</span> Doble puerta
+            </button>
+          </div>
+        </div>
+
+        <button onclick="scrollToCalendar()" class="w-full py-3 rounded-full bg-[#4A0E17] hover:bg-[#6E1423] text-white text-xs font-bold tracking-wide transition-colors flex items-center justify-center gap-2 shadow-sm">
+          <span>Personalizar las 24 puertas</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- Helper Pill -->
+      <div class="flex flex-col items-center gap-2 pt-1">
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EFE6DC] text-[#4A0E17] text-[11px] font-semibold shadow-2xs text-center">
+          <span id="helperPillIcon">✏️</span>
+          <span id="helperPillText">Modo Creador: toca cualquier puerta (1 al 24) para editarla</span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE 24-DOOR ADVENT GRID (CREATOR) -->
+      <div id="calendarWrapper" class="pt-1">
+        <div id="creatorGrid" class="advent-grid"></div>
+        <div class="flex items-center justify-between text-[11px] text-[#7A5459] mt-2.5 px-1">
+          <span id="progressCounter">0 de 24 puertas preparadas</span>
+          <button onclick="resetOpenedDoors()" class="underline hover:text-[#4A0E17]">Reiniciar puertas abiertas</button>
+        </div>
+      </div>
+
+      <!-- SHARE BAR (APPEARS WHEN DONE EDITING) -->
+      <div id="shareCardBox" class="bg-gradient-to-br from-[#4A0E17] to-[#6E1423] text-white rounded-3xl p-5 shadow-lg space-y-3 border border-[#D9A74A]/40">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-[#F7E1A0] font-bold">Listo para regalar</span>
+            <h3 class="font-serif-editorial text-2xl font-bold leading-tight">Compartir calendario</h3>
+          </div>
+          <span id="readyBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-[#F7E1A0]">0/24 listas</span>
+        </div>
+        <p class="text-xs text-white/85 leading-relaxed">
+          Genera el enlace para enviar. Al abrirlo, solo se verá el calendario en grande sin opción de editar y cada puerta se abrirá según el día de diciembre.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <button type="button" onclick="generateAndCopyShareLink()" class="flex-1 py-3 px-4 rounded-full btn-gold-shimmer font-bold text-xs tracking-wide flex items-center justify-center gap-2">
+            <span>🔗 Compartir enlace</span>
+          </button>
+          <button type="button" onclick="setAppMode('gift')" class="py-3 px-4 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-xs transition-colors">
+            Ver como regalo
+          </button>
+        </div>
+        <div id="generatedLinkPanel" class="hidden pt-2 space-y-2">
+          <div class="flex items-center gap-2 bg-black/25 rounded-xl p-2 border border-white/15">
+            <input id="shareLinkInput" type="text" readonly class="w-full bg-transparent text-[11px] text-[#F7E1A0] font-mono focus:outline-none" />
+            <button type="button" onclick="copyShareLinkOnly()" class="px-3 py-1.5 rounded-lg bg-white text-[#4A0E17] text-[11px] font-bold shrink-0">
+              Copiar
+            </button>
+          </div>
+          <p id="shareLinkHint" class="text-[10px] text-white/75"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASÍ FUNCIONA -->
+    <section class="space-y-4">
+      <div>
+        <h2 class="font-serif-editorial text-3xl font-bold text-[#2C1216]">
+          Así <span class="italic font-normal text-[#6E1423]">funciona</span>
+        </h2>
+        <p class="text-xs text-[#5C3A3F] mt-0.5">Lo preparas una vez y le acompaña todo diciembre.</p>
+      </div>
+
+      <div id="howItWorksCarousel" class="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2">
+        <div class="snap-start shrink-0 w-[235px] bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 shadow-2xs space-y-3">
+          <div class="h-36 rounded-xl bg-[#F4ECE3] flex items-center justify-center relative overflow-hidden">
+            <div class="w-24 h-32 bg-white rounded-xl border-2 border-[#4A0E17] p-2 flex flex-col justify-between shadow-sm">
+              <div class="text-left">
+                <span class="font-serif-editorial font-bold text-lg text-[#4A0E17] leading-none block">8</span>
+                <span class="text-[7px] text-[#7A5459] block">de diciembre</span>
+              </div>
+              <div class="h-12 rounded bg-[#D96B78]/30 flex items-end justify-center overflow-hidden">
+                <div class="w-full h-7 bg-[#C81D37] rounded-t-full"></div>
+              </div>
+              <div class="h-1.5 w-10 bg-[#4A0E17]/30 rounded"></div>
+            </div>
+            <span class="absolute right-7 bottom-7 text-2xl rotate-12">✏️</span>
+          </div>
+          <div class="space-y-1">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#4A0E17] text-white text-[10px] font-bold">1</span>
+            <h3 class="font-serif-editorial font-bold text-base text-[#2C1216]">Tú lo preparas</h3>
+            <p class="text-[11px] text-[#5C3A3F] leading-relaxed">Rellenas las 24 puertas desde el móvil o PC, cuando quieras. Se guarda solo.</p>
+          </div>
+        </div>
+
+        <div class="snap-start shrink-0 w-[235px] bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 shadow-2xs space-y-3">
+          <div class="h-36 rounded-xl bg-[#4A0E17] flex items-center justify-center relative overflow-hidden">
+            <div class="w-36 h-24 bg-[#F5E8D7] rounded-lg shadow-md flex flex-col items-center justify-center relative -rotate-3 border border-[#D9A74A]/40">
+              <div class="w-6 h-6 rounded-full bg-[#C81D37] text-white text-[9px] font-bold flex items-center justify-center shadow">24</div>
+              <span id="step2NamePreview" class="font-serif-editorial italic font-bold text-sm text-[#4A0E17] mt-1">Lucía</span>
+            </div>
+            <span class="absolute top-4 right-6 text-[#F7E1A0] text-sm">✦</span>
+          </div>
+          <div class="space-y-1">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#4A0E17] text-white text-[10px] font-bold">2</span>
+            <h3 class="font-serif-editorial font-bold text-base text-[#2C1216]">Le llega envuelto</h3>
+            <p class="text-[11px] text-[#5C3A3F] leading-relaxed">Le mandas su enlace. Al abrirlo, ve únicamente su calendario sin poder editarlo.</p>
+          </div>
+        </div>
+
+        <div class="snap-start shrink-0 w-[235px] bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 shadow-2xs space-y-3">
+          <div class="h-36 rounded-xl bg-[#C81D37] flex items-center justify-center">
+            <div class="grid grid-cols-3 gap-1.5 bg-[#4A0E17] p-2.5 rounded-xl">
+              <span class="w-6 h-6 rounded bg-[#FCF8F5] text-[9px] font-bold text-[#4A0E17] flex items-center justify-center">1</span>
+              <span class="w-6 h-6 rounded bg-[#F8D3DA] text-[9px] font-bold text-[#4A0E17] flex items-center justify-center">2</span>
+              <span class="w-6 h-6 rounded bg-[#FCF8F5] text-[9px] font-bold text-[#4A0E17] flex items-center justify-center">3</span>
+              <span class="w-6 h-6 rounded bg-[#F8D3DA] text-[9px] font-bold text-[#4A0E17] flex items-center justify-center">4</span>
+              <span class="w-6 h-6 rounded bg-[#F7E1A0] text-[9px] font-bold text-[#4A0E17] flex items-center justify-center ring-2 ring-white">5</span>
+              <span class="w-6 h-6 rounded bg-[#6E1423] text-[9px] font-bold text-white/60 flex items-center justify-center">6</span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#4A0E17] text-white text-[10px] font-bold">3</span>
+            <h3 class="font-serif-editorial font-bold text-base text-[#2C1216]">Cada día, una puerta</h3>
+            <p class="text-[11px] text-[#5C3A3F] leading-relaxed">Cada día se abre una puerta nueva, nunca antes de tiempo. Las que ya abrió siguen abiertas.</p>
+          </div>
+        </div>
+
+        <div class="snap-start shrink-0 w-[235px] bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 shadow-2xs space-y-3">
+          <div class="h-36 rounded-xl bg-[#4A0E17] flex items-center justify-center relative">
+            <div class="w-24 h-24 rounded-xl bg-gradient-to-br from-[#F7E1A0] to-[#C69032] flex items-center justify-center shadow-lg relative">
+              <div class="absolute inset-y-0 w-3 bg-[#C81D37]"></div>
+              <div class="absolute inset-x-0 h-3 bg-[#C81D37]"></div>
+              <span class="relative z-10 w-9 h-9 rounded-full bg-[#FDFBF7] text-[#4A0E17] font-serif-editorial font-bold text-sm flex items-center justify-center shadow">24</span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#4A0E17] text-white text-[10px] font-bold">4</span>
+            <h3 class="font-serif-editorial font-bold text-base text-[#2C1216]">El 24, el gran regalo</h3>
+            <p class="text-[11px] text-[#5C3A3F] leading-relaxed">Una puerta especial con confeti y tu carta más larga para cerrar diciembre.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUÉ PUEDES REGALAR EN CADA PUERTA -->
+    <section class="space-y-4">
+      <div>
+        <h2 class="font-serif-editorial text-3xl font-bold text-[#2C1216] leading-tight">
+          Qué puedes regalar<br/>
+          <span class="italic font-normal text-[#6E1423]">en cada puerta</span>
+        </h2>
+        <p class="text-xs text-[#5C3A3F] mt-1 leading-relaxed">
+          Cada puerta guarda una sorpresa hecha a su medida: una carta, fotos, tu voz, un vídeo, vuestra canción o un plan para los dos.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-[#FDFBF7] rounded-2xl overflow-hidden border border-[#4A0E17]/10 shadow-2xs flex flex-col">
+          <div class="h-28 bg-[#4A0E17] flex items-center justify-center p-3">
+            <div class="bg-[#F5E8D7] px-3 py-2 rounded shadow text-center">
+              <span class="font-serif-editorial italic font-bold text-xs text-[#4A0E17] block">Para ti</span>
+              <span class="text-[10px] text-[#C81D37]">♥</span>
+            </div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
+            <div>
+              <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Cartas, cortas o muy largas</h3>
+              <p class="text-[10px] text-[#5C3A3F] mt-0.5 leading-relaxed">Desde una frase hasta una carta larga. Lo que nunca te sale decir en persona.</p>
+            </div>
+            <p class="font-serif-editorial italic text-[11px] text-[#8A1C2D] font-semibold">«Lo que pensé el día que te conocí»</p>
+          </div>
+        </div>
+
+        <div class="bg-[#FDFBF7] rounded-2xl overflow-hidden border border-[#4A0E17]/10 shadow-2xs flex flex-col">
+          <div class="h-28 bg-[#4A0E17] flex items-center justify-center p-3 gap-1.5">
+            <div class="w-11 h-14 bg-white p-1 rounded shadow -rotate-6 flex flex-col">
+              <div class="flex-1 bg-[#E6B8A2] rounded-xs"></div>
+            </div>
+            <div class="w-11 h-14 bg-white p-1 rounded shadow rotate-6 flex flex-col">
+              <div class="flex-1 bg-[#D9828B] rounded-xs"></div>
+            </div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
+            <div>
+              <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Fotos con historia</h3>
+              <p class="text-[10px] text-[#5C3A3F] mt-0.5 leading-relaxed">Esa foto especial que guardas, ahora con su momento y su recuerdo.</p>
+            </div>
+            <p class="font-serif-editorial italic text-[11px] text-[#8A1C2D] font-semibold">«Nuestro primer viaje juntos»</p>
+          </div>
+        </div>
+
+        <div class="bg-[#FDFBF7] rounded-2xl overflow-hidden border border-[#4A0E17]/10 shadow-2xs flex flex-col">
+          <div class="h-28 bg-[#4A0E17] flex items-center justify-center p-3">
+            <span class="text-3xl">🎙️</span>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
+            <div>
+              <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Tu voz</h3>
+              <p class="text-[10px] text-[#5C3A3F] mt-0.5 leading-relaxed">Un audio dice lo que un mensaje no puede: tu risa, un «te echo de menos» o una canción.</p>
+            </div>
+            <p class="font-serif-editorial italic text-[11px] text-[#8A1C2D] font-semibold">«Un audio de buenos días»</p>
+          </div>
+        </div>
+
+        <div class="bg-[#FDFBF7] rounded-2xl overflow-hidden border border-[#4A0E17]/10 shadow-2xs flex flex-col">
+          <div class="h-28 bg-[#4A0E17] flex items-center justify-center p-3">
+            <div class="bg-[#FDFBF7] px-3 py-2 rounded border-r-4 border-[#C81D37] shadow -rotate-3 text-center">
+              <span class="block text-[7px] uppercase tracking-widest text-[#9C7A7E] font-bold">VALE POR</span>
+              <span class="font-serif-editorial italic font-bold text-xs text-[#4A0E17]">una cena sorpresa</span>
+            </div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
+            <div>
+              <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Vales y planes</h3>
+              <p class="text-[10px] text-[#5C3A3F] mt-0.5 leading-relaxed">Promesas que se cumplen: un desayuno en la cama, una cena o una tarde juntos.</p>
+            </div>
+            <p class="font-serif-editorial italic text-[11px] text-[#8A1C2D] font-semibold">«Vale por un domingo para los dos»</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[#FDFBF7] rounded-2xl overflow-hidden border border-[#4A0E17]/10 shadow-2xs grid grid-cols-12">
+        <div class="col-span-5 bg-[#4A0E17] flex items-center justify-center p-3">
+          <span class="text-3xl">🎵</span>
+        </div>
+        <div class="col-span-7 p-3.5 space-y-1.5">
+          <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Vídeos y música, con un toque</h3>
+          <p class="text-[10px] text-[#5C3A3F] leading-relaxed">Pega cualquier enlace: YouTube, Spotify, TikTok o Drive. Se abre directamente desde la puerta.</p>
+          <p class="font-serif-editorial italic text-[11px] text-[#8A1C2D] font-semibold">«Nuestra canción, para escucharla hoy»</p>
+        </div>
+      </div>
+
+      <div class="bg-[#4A0E17] text-white rounded-2xl p-4 flex items-center gap-3.5 shadow-md">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-[#F7E1A0] to-[#C69032] shrink-0 flex items-center justify-center font-serif-editorial font-bold text-xl text-[#4A0E17] shadow">
+          24
+        </div>
+        <div class="space-y-1">
+          <h3 class="font-serif-editorial font-bold text-base">Y el 24, <span class="italic font-normal text-[#F7E1A0]">el gran regalo</span></h3>
+          <p class="text-[11px] text-white/80 leading-relaxed">
+            Una puerta distinta a las demás desde el primer día: con lazo, dorada o doble. Al abrirla cae confeti y guarda tu carta más especial.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ¿NO SABES QUÉ PONER? -->
+    <section class="space-y-4">
+      <div>
+        <h2 class="font-serif-editorial text-3xl font-bold text-[#2C1216]">
+          ¿No sabes <span class="italic font-normal text-[#6E1423]">qué poner?</span>
+        </h2>
+        <p class="text-xs text-[#5C3A3F] mt-0.5">Elige para quién es y toca una idea para añadirla a una puerta vacía.</p>
+      </div>
+
+      <div class="flex gap-1.5 bg-[#EFE6DC] p-1 rounded-full border border-[#4A0E17]/10">
+        <button onclick="setIdeaCategory('pareja')" data-cat="pareja" class="idea-tab flex-1 py-1.5 rounded-full text-xs font-semibold transition-all bg-[#4A0E17] text-white">Pareja</button>
+        <button onclick="setIdeaCategory('amistad')" data-cat="amistad" class="idea-tab flex-1 py-1.5 rounded-full text-xs font-semibold transition-all text-[#4A0E17]">Amistad</button>
+        <button onclick="setIdeaCategory('familia')" data-cat="familia" class="idea-tab flex-1 py-1.5 rounded-full text-xs font-semibold transition-all text-[#4A0E17]">Familia</button>
+        <button onclick="setIdeaCategory('distancia')" data-cat="distancia" class="idea-tab flex-1 py-1.5 rounded-full text-xs font-semibold transition-all text-[#4A0E17]">Distancia</button>
+      </div>
+
+      <div id="ideasGrid" class="grid grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- TODO LO QUE INCLUYE -->
+    <section class="space-y-4">
+      <h2 class="font-serif-editorial text-3xl font-bold text-[#2C1216]">
+        Todo lo que <span class="italic font-normal text-[#6E1423]">incluye</span>
+      </h2>
+
+      <div class="space-y-2.5">
+        <div class="bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 flex items-start gap-3">
+          <span class="w-8 h-8 rounded-lg bg-[#4A0E17] text-white flex items-center justify-center shrink-0 text-sm">⊞</span>
+          <div>
+            <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Una puerta cada día</h3>
+            <p class="text-[11px] text-[#5C3A3F]">24 sorpresas: cada una con mensaje, foto, nota de voz, vídeo, música o un vale.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 space-y-1.5">
+            <span class="w-7 h-7 rounded-lg bg-[#F2EAE1] text-[#4A0E17] flex items-center justify-center text-xs">🔗</span>
+            <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Enlace solo de regalo</h3>
+            <p class="text-[10px] text-[#5C3A3F] leading-relaxed">Al abrir el link compartido aparece únicamente el calendario en grande, sin edición.</p>
+          </div>
+
+          <div class="bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 space-y-1.5">
+            <span class="w-7 h-7 rounded-lg bg-[#F2EAE1] text-[#4A0E17] flex items-center justify-center text-xs">🔒</span>
+            <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Con contraseña</h3>
+            <p class="text-[10px] text-[#5C3A3F] leading-relaxed">Protege la apertura con una clave secreta si lo deseas.</p>
+          </div>
+
+          <div class="bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 space-y-1.5">
+            <span class="w-7 h-7 rounded-lg bg-[#F2EAE1] text-[#4A0E17] flex items-center justify-center text-xs">⏳</span>
+            <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Nada de abrirlas antes</h3>
+            <p class="text-[10px] text-[#5C3A3F] leading-relaxed">Cada puerta se abre únicamente en su día correspondiente de diciembre.</p>
+          </div>
+
+          <div class="bg-[#FDFBF7] rounded-2xl p-3.5 border border-[#4A0E17]/10 space-y-1.5">
+            <span class="w-7 h-7 rounded-lg bg-[#F2EAE1] text-[#4A0E17] flex items-center justify-center text-xs">💾</span>
+            <h3 class="font-serif-editorial font-bold text-sm text-[#2C1216]">Respaldo portátil</h3>
+            <p class="text-[10px] text-[#5C3A3F] leading-relaxed">Guarda o carga tu calendario completo cuando quieras.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- VIEWPORT 2: PURE LARGE GIFT CALENDAR (NO EDITING, CLEAN VIEW) -->
+  <section id="giftOnlySection" class="hidden min-h-screen flex flex-col justify-center max-w-2xl mx-auto px-4 py-8 space-y-5">
+    <div class="text-center space-y-1">
+      <p class="text-[11px] uppercase tracking-[0.2em] font-bold text-[#8A1C2D]">Calendario de Adviento · Diciembre</p>
+      <h1 class="font-serif-editorial text-4xl sm:text-5xl font-bold text-[#2C1216] leading-tight">
+        Para <span id="giftRecipientTitle" class="italic font-normal text-[#6E1423]">Lucía</span>
+      </h1>
+      <div class="pt-1 flex justify-center">
+        <span id="giftDateStatusPill" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EFE6DC] text-[#4A0E17] text-xs font-semibold">
+          🔒 Cargando fecha...
+        </span>
+      </div>
+    </div>
+
+    <!-- Large 24-Door Calendar Grid -->
+    <div id="giftGrid" class="advent-grid w-full"></div>
+
+    <div class="text-center pt-1">
+      <button id="btnExitGiftLink" type="button" onclick="setAppMode('edit')" class="hidden text-xs font-semibold text-[#7A5459] hover:text-[#4A0E17] underline">
+        Volver a Modo Creador
+      </button>
+    </div>
+  </section>
+
+  <!-- STICKY BOTTOM GOLD CTA BAR (CREATOR MODE ONLY) -->
+  <div id="creatorStickyBar" class="fixed bottom-0 inset-x-0 z-30 p-3 bg-gradient-to-t from-[#F8F3ED] via-[#F8F3ED]/95 to-transparent pointer-events-none">
+    <div class="max-w-lg mx-auto pointer-events-auto">
+      <button onclick="scrollToCalendar()" class="w-full py-3.5 rounded-full btn-gold-shimmer font-bold text-sm tracking-wide transition-transform active:scale-98">
+        Ir al calendario de 24 puertas
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 1: DOOR EDITOR (MODO CREADOR) -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-[#FDFBF7] w-full max-w-md rounded-3xl shadow-2xl border border-[#4A0E17]/15 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-[#4A0E17] text-white flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-[#F7E1A0] font-bold">Editando sorpresa</span>
+          <h3 id="editorModalTitle" class="font-serif-editorial text-2xl font-bold leading-tight">Puerta 1 · 1 de diciembre</h3>
+        </div>
+        <button onclick="closeEditorModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#4A0E17] mb-1.5">Tipo de sorpresa</label>
+          <div class="grid grid-cols-5 gap-1.5" id="surpriseTypeButtons">
+            <button type="button" onclick="selectSurpriseType('carta')" data-stype="carta" class="stype-btn py-2 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5">
+              <span>💌</span> Carta
+            </button>
+            <button type="button" onclick="selectSurpriseType('foto')" data-stype="foto" class="stype-btn py-2 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5">
+              <span>📸</span> Foto
+            </button>
+            <button type="button" onclick="selectSurpriseType('vale')" data-stype="vale" class="stype-btn py-2 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5">
+              <span>🎟️</span> Vale
+            </button>
+            <button type="button" onclick="selectSurpriseType('musica')" data-stype="musica" class="stype-btn py-2 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5">
+              <span>🎵</span> Música
+            </button>
+            <button type="button" onclick="selectSurpriseType('voz')" data-stype="voz" class="stype-btn py-2 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5">
+              <span>🎙️</span> Voz
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#4A0E17] mb-1">Título de la sorpresa</label>
+          <input id="editDoorTitle" type="text" placeholder="Ej. Lo que pensé el día que te conocí"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F3ED] border border-[#4A0E17]/15 text-sm focus:outline-none focus:border-[#4A0E17]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#4A0E17] mb-1">Tu carta o dedicatoria</label>
+          <textarea id="editDoorMessage" rows="4" placeholder="Escribe aquí lo que quieras que lea al abrir esta puerta..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F3ED] border border-[#4A0E17]/15 text-sm focus:outline-none focus:border-[#4A0E17]"></textarea>
+        </div>
+
+        <div id="photoFieldGroup" class="space-y-2">
+          <label class="block text-xs font-bold text-[#4A0E17]">Añadir foto (opcional)</label>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 cursor-pointer px-3 py-2 rounded-xl bg-[#EFE6DC] hover:bg-[#E4D7C8] text-xs font-semibold text-[#4A0E17] text-center transition-colors">
+              📁 Subir imagen desde dispositivo
+              <input id="editDoorPhotoFile" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+            </label>
+            <button type="button" onclick="clearDoorPhoto()" class="px-3 py-2 rounded-xl bg-[#F8F3ED] border border-[#4A0E17]/15 text-xs text-[#7A5459]">Quitar</button>
+          </div>
+          <div id="editPhotoPreviewBox" class="hidden rounded-xl overflow-hidden border border-[#4A0E17]/15 bg-white p-1.5">
+            <img id="editPhotoPreviewImg" src="" alt="Vista previa" class="w-full h-36 object-cover rounded-lg" />
+          </div>
+        </div>
+
+        <div id="linkFieldGroup">
+          <label class="block text-xs font-bold text-[#4A0E17] mb-1">Enlace de Spotify, YouTube o Vídeo (opcional)</label>
+          <input id="editDoorLink" type="url" placeholder="https://open.spotify.com/..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F3ED] border border-[#4A0E17]/15 text-sm focus:outline-none focus:border-[#4A0E17]" />
+        </div>
+
+        <div id="voiceFieldGroup" class="bg-[#F8F3ED] p-3 rounded-xl border border-[#4A0E17]/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#4A0E17]">Nota de voz</span>
+            <button type="button" id="btnRecordAudio" onclick="toggleAudioRecording()" class="px-3 py-1 rounded-full bg-[#C81D37] text-white text-xs font-semibold">
+              ● Grabar voz
+            </button>
+          </div>
+          <audio id="editAudioPreview" controls class="w-full h-8 hidden"></audio>
+          <p id="recordStatusText" class="text-[10px] text-[#7A5459]">Graba un mensaje corto con tu micrófono.</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-[#F2EAE1] border-t border-[#4A0E17]/10 flex items-center justify-end gap-2">
+        <button onclick="closeEditorModal()" class="px-4 py-2 rounded-full text-xs font-semibold text-[#5C3A3F] hover:bg-black/5">Cancelar</button>
+        <button onclick="saveDoorEdits()" class="px-5 py-2 rounded-full bg-[#4A0E17] text-white text-xs font-bold shadow-sm hover:bg-[#6E1423]">Guardar puerta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SURPRISE REVEAL VIEWER -->
+  <div id="revealModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div id="revealCard" class="bg-[#FDFBF7] w-full max-w-md rounded-3xl shadow-2xl border-2 border-[#D9A74A]/40 overflow-hidden max-h-[90vh] flex flex-col relative">
+      <div class="px-5 py-4 bg-[#4A0E17] text-white flex items-center justify-between">
+        <div>
+          <span id="revealDayBadge" class="text-[10px] uppercase tracking-widest text-[#F7E1A0] font-bold">1 DE DICIEMBRE</span>
+          <h3 id="revealModalTitle" class="font-serif-editorial text-2xl font-bold leading-tight mt-0.5">Para ti</h3>
+        </div>
+        <button onclick="closeRevealModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div id="revealValeBanner" class="hidden bg-[#F8F3ED] border-2 border-dashed border-[#C81D37] rounded-2xl p-4 text-center space-y-1">
+          <span class="text-[10px] uppercase tracking-widest font-bold text-[#9C7A7E]">🎟️ VALE REGALO OFICIAL</span>
+          <p id="revealValeText" class="font-serif-editorial italic font-bold text-xl text-[#4A0E17]"></p>
+        </div>
+
+        <div id="revealPhotoWrapper" class="hidden bg-white p-2.5 pb-4 rounded-xl shadow-md border border-[#4A0E17]/10 rotate-1">
+          <img id="revealPhotoImg" src="" alt="Recuerdo" class="w-full max-h-60 object-cover rounded-lg" />
+        </div>
+
+        <div class="bg-[#F8F3ED]/70 rounded-2xl p-4 border border-[#4A0E17]/10">
+          <p id="revealMessageText" class="text-sm text-[#2C1216] leading-relaxed whitespace-pre-line font-normal"></p>
+        </div>
+
+        <div id="revealAudioWrapper" class="hidden bg-[#4A0E17]/5 p-3 rounded-xl space-y-1">
+          <span class="text-[11px] font-bold text-[#4A0E17] block">🎙️ Mensaje de voz para ti:</span>
+          <audio id="revealAudioPlayer" controls class="w-full h-9"></audio>
+        </div>
+
+        <a id="revealLinkBtn" href="#" target="_blank" rel="noopener noreferrer"
+          class="hidden w-full py-3 rounded-full bg-[#C81D37] hover:bg-[#A6172D] text-white text-xs font-bold flex items-center justify-center gap-2 shadow">
+          <span>🎵 Abrir canción / vídeo sorpresa</span>
+          <span>↗</span>
+        </a>
+      </div>
+
+      <div class="px-5 py-3 bg-[#F2EAE1] flex items-center justify-between text-xs">
+        <span class="font-serif-editorial italic text-[#6E1423]">Con todo mi cariño ♥</span>
+        <button onclick="closeRevealModal()" class="px-4 py-1.5 rounded-full bg-[#4A0E17] text-white font-semibold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ENVELOPE INTRO PREVIEW -->
+  <div id="envelopeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#24070B]/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm text-center space-y-6">
+      <div class="bg-[#F5E8D7] rounded-2xl p-8 shadow-2xl border-2 border-[#D9A74A]/50 relative animate-float">
+        <div class="w-12 h-12 rounded-full bg-[#C81D37] text-white font-serif-editorial font-bold text-lg flex items-center justify-center mx-auto shadow-md mb-3">
+          24
+        </div>
+        <p class="text-[11px] uppercase tracking-widest text-[#7A5459] font-bold">Calendario de Adviento para</p>
+        <h3 id="envelopeRecipientDisplay" class="font-serif-editorial italic font-bold text-4xl text-[#4A0E17] mt-1">Alguien Especial</h3>
+        <p class="text-xs text-[#5C3A3F] mt-3 leading-relaxed">
+          24 puertas llenas de recuerdos, cartas y sorpresas preparadas especialmente para acompañarte cada día de diciembre.
+        </p>
+        <button onclick="closeEnvelopePreview()" class="mt-6 w-full py-3 rounded-full bg-[#4A0E17] text-white text-xs font-bold tracking-wide shadow">
+          Abrir mi calendario ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PASSWORD & BACKUP SETTINGS -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-[#FDFBF7] w-full max-w-md rounded-3xl shadow-2xl border border-[#4A0E17]/15 overflow-hidden">
+      <div class="px-5 py-4 bg-[#4A0E17] text-white flex items-center justify-between">
+        <h3 class="font-serif-editorial text-xl font-bold">Privacidad y Respaldo</h3>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#4A0E17] mb-1">Contraseña para abrir (opcional)</label>
+          <p class="text-[11px] text-[#5C3A3F] mb-2">Si pones una clave, se pedirá al abrir el calendario de regalo.</p>
+          <div class="flex gap-2">
+            <input id="settingsPasswordInput" type="text" placeholder="Sin contraseña"
+              class="flex-1 px-3 py-2 rounded-xl bg-[#F8F3ED] border border-[#4A0E17]/15 text-sm" />
+            <button onclick="savePasswordSetting()" class="px-4 py-2 rounded-xl bg-[#4A0E17] text-white text-xs font-bold">Guardar</button>
+          </div>
+        </div>
+
+        <hr class="border-[#4A0E17]/10" />
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-[#4A0E17]">Exportar o cargar calendario</p>
+          <p class="text-[11px] text-[#5C3A3F]">Guarda todas tus puertas en un archivo JSON para respaldo.</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="exportCalendarJSON()" class="py-2.5 px-3 rounded-xl bg-[#EFE6DC] hover:bg-[#E4D7C8] text-xs font-bold text-[#4A0E17]">
+              ⬇ Descargar copia
+            </button>
+            <label class="py-2.5 px-3 rounded-xl bg-[#EFE6DC] hover:bg-[#E4D7C8] text-xs font-bold text-[#4A0E17] text-center cursor-pointer">
+              ⬆ Cargar archivo
+              <input type="file" accept=".json" class="hidden" onchange="importCalendarJSON(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-[#2C1216] text-white text-xs font-semibold shadow-lg max-w-[90vw] text-center">
+  </div>
+
+  <script>
+    const DOOR_TONES = {
+      1: 'crimson', 2: 'ivory', 3: 'burgundy', 4: 'ivory', 5: 'crimson', 6: 'blush',
+      7: 'blush', 8: 'ivory', 9: 'crimson', 10: 'crimson', 11: 'rose', 12: 'burgundy',
+      13: 'blush', 14: 'crimson', 15: 'burgundy', 16: 'crimson', 17: 'ivory', 18: 'burgundy',
+      19: 'blush', 20: 'burgundy', 21: 'rose', 22: 'ivory', 23: 'rose', 24: 'gold'
+    };
+
+    const DOOR_ORDER = [
+      7, 15, 1, 22, 10,
+      24, 4, 13, 9,
+      20, 18, 2,
+      5, 16, 11, 3, 23,
+      19, 8, 14, 12,
+      17, 6, 21
+    ];
+
+    const INSPIRATION_IDEAS = {
+      pareja: [
+        { tag: 'Mensaje', type: 'carta', title: 'El día que te conocí', text: 'Lo primero que pensé el día que nos conocimos fue que tenías algo imposible de olvidar...' },
+        { tag: 'Foto', type: 'foto', title: 'Nuestra primera cita', text: 'La foto de nuestra primera cita, o uno de nuestros primeros momentos juntos.' },
+        { tag: 'Plan', type: 'vale', title: 'Desayuno en la cama', text: 'Vale por un desayuno en la cama preparado con todo mi amor, el día que tú elijas.' },
+        { tag: 'Voz', type: 'voz', title: 'Mi recuerdo favorito', text: 'Escucha este audio donde te cuento cuál es mi recuerdo favorito a tu lado.' },
+        { tag: 'Mensaje', type: 'carta', title: 'Tres cosas que amo de ti', text: 'Tres cosas pequeñas de ti que me encantan: tu forma de reír, cómo me miras y tu paciencia.' },
+        { tag: 'Plan', type: 'vale', title: 'Cita sorpresa', text: 'Vale por una cita sorpresa: solo te digo la hora y qué ponerte.' },
+        { tag: 'Foto', type: 'foto', title: 'Nuestro próximo destino', text: 'Un sitio al que quiero que vayamos juntos muy pronto.' },
+        { tag: 'Música', type: 'musica', title: 'Nuestra canción', text: 'La canción que siempre me recuerda a ti, para escucharla hoy.' }
+      ],
+      amistad: [
+        { tag: 'Mensaje', type: 'carta', title: 'Gracias por estar', text: 'Quería recordarte hoy lo mucho que valoro tu amistad en las buenas y en las difíciles.' },
+        { tag: 'Foto', type: 'foto', title: 'Nuestra mejor foto', text: 'Cada vez que veo esta foto me acuerdo de lo mucho que nos reímos ese día.' },
+        { tag: 'Plan', type: 'vale', title: 'Cafecito pendiente', text: 'Vale por una tarde de café, chisme y cero prisas, invito yo.' },
+        { tag: 'Música', type: 'musica', title: 'Nuestro temazo', text: 'Imposible escuchar esta canción sin acordarme de nuestras salidas.' },
+        { tag: 'Mensaje', type: 'carta', title: 'Lo que admiro de ti', text: 'Admiro muchísimo tu energía y cómo siempre sabes sacar una sonrisa.' },
+        { tag: 'Plan', type: 'vale', title: 'Noche de pelis', text: 'Vale por una maratón de películas con tus snacks favoritos.' },
+        { tag: 'Foto', type: 'foto', title: 'Recuerdo desbloqueado', text: 'Un momento épico que merece estar en este calendario.' },
+        { tag: 'Voz', type: 'voz', title: 'Audio de ánimo', text: 'Un audio rápido para desearte un día increíble.' }
+      ],
+      familia: [
+        { tag: 'Mensaje', type: 'carta', title: 'Gracias por todo', text: 'No siempre lo digo, pero gracias por cuidarme y apoyarme en cada paso.' },
+        { tag: 'Foto', type: 'foto', title: 'Un recuerdo en familia', text: 'Uno de mis días favoritos juntos.' },
+        { tag: 'Plan', type: 'vale', title: 'Comida favorita', text: 'Vale por cocinar o pedir tu comida favorita este fin de semana.' },
+        { tag: 'Mensaje', type: 'carta', title: 'Lo que aprendí de ti', text: 'Una de las lecciones más bonitas que me has enseñado en la vida.' },
+        { tag: 'Plan', type: 'vale', title: 'Tarde juntos', text: 'Vale por una tarde entera para compartir sin mirar el reloj.' },
+        { tag: 'Foto', type: 'foto', title: 'Foto especial', text: 'Guardé esta foto porque refleja exactamente lo feliz que me haces.' },
+        { tag: 'Voz', type: 'voz', title: 'Te quiero mucho', text: 'Un mensaje con mi voz para que lo escuches cuando quieras.' },
+        { tag: 'Música', type: 'musica', title: 'Canción especial', text: 'Una canción que siempre me recuerda a casa y a ti.' }
+      ],
+      distancia: [
+        { tag: 'Mensaje', type: 'carta', title: 'Aunque estemos lejos', text: 'Los kilómetros no cambian ni un poquito lo cerca que te siento cada día.' },
+        { tag: 'Plan', type: 'vale', title: 'Videollamada y cena', text: 'Vale por una videollamada larga cenando lo mismo a la distancia.' },
+        { tag: 'Voz', type: 'voz', title: 'Buenos días desde aquí', text: 'Para que empieces tu mañana escuchando mi voz.' },
+        { tag: 'Foto', type: 'foto', title: 'Contando los días', text: 'Mirando esta foto mientras cuento los días para volver a abrazarte.' },
+        { tag: 'Música', type: 'musica', title: 'Escúchala mirando el cielo', text: 'Pon esta canción hoy y piensa que la estamos escuchando al mismo tiempo.' },
+        { tag: 'Plan', type: 'vale', title: 'Primer abrazo', text: 'Vale por el abrazo más largo del mundo apenas nos volvamos a ver.' },
+        { tag: 'Mensaje', type: 'carta', title: 'Lo primero que haremos', text: 'Cuando nos veamos, lo primero que quiero hacer contigo es...' },
+        { tag: 'Foto', type: 'foto', title: 'Un pedacito de mi día', text: 'Hoy vi esto y pensé inmediatamente en ti.' }
+      ]
+    };
+
+    const DEFAULT_DOORS = {
+      1: {
+        type: 'carta',
+        title: 'Empieza diciembre contigo',
+        message: 'Hoy se abre la primera puerta de 24 pequeños recuerdos y sorpresas que preparé para ti. Cada día de diciembre tendrás un detalle nuevo aquí.',
+        photo: '',
+        link: '',
+        audio: ''
+      },
+      24: {
+        type: 'carta',
+        title: '¡Feliz Nochebuena! El gran regalo',
+        message: 'Llegamos al día 24. Gracias por cada momento compartido este año. Eres mi regalo favorito hoy y siempre. ♥',
+        photo: '',
+        link: '',
+        audio: ''
+      }
+    };
+
+    let state = {
+      mode: 'edit',
+      isSharedLink: false,
+      recipient: 'Lucía',
+      design: 'noche',
+      color: 'rojo',
+      door24: 'dorada',
+      password: '',
+      openedDoors: [],
+      doors: {}
+    };
+
+    let currentEditingDay = null;
+    let currentIdeaCategory = 'pareja';
+    let tempPhotoData = '';
+    let tempAudioData = '';
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let giftPasswordUnlocked = false;
+
+    function getUnlockedDecemberDay() {
+      const now = new Date();
+      const month = now.getMonth();
+      const day = now.getDate();
+      return month === 11 ? day : 0;
+    }
+
+    function isDoorUnlockedByDate(day) {
+      const unlockedMaxDay = getUnlockedDecemberDay();
+      return unlockedMaxDay >= 1 && day <= unlockedMaxDay;
+    }
+
+    // Encode / Decode shareable gift payload in URL hash (#gift=...)
+    function encodeSharePayload(obj) {
+      const compact = {
+        r: obj.recipient,
+        d: obj.design,
+        c: obj.color,
+        d24: obj.door24,
+        p: obj.password || '',
+        doors: {}
+      };
+      for (let i = 1; i <= 24; i++) {
+        const door = obj.doors[i];
+        if (door && (door.title || door.message || door.photo || door.link || door.audio)) {
+          compact.doors[i] = door;
+        }
+      }
+      const jsonStr = JSON.stringify(compact);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSharePayload(encoded) {
+      let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('24puertas_state_v3');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Error loading local state', e);
+      }
+
+      // Check if opened via a shared gift link (#gift=...)
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#gift=')) {
+        try {
+          const payload = decodeSharePayload(hash.slice(6));
+          state.isSharedLink = true;
+          state.mode = 'gift';
+          if (payload.r) state.recipient = payload.r;
+          if (payload.d) state.design = payload.d;
+          if (payload.c) state.color = payload.c;
+          if (payload.d24) state.door24 = payload.d24;
+          state.password = payload.p || '';
+          state.doors = {};
+          for (let d = 1; d <= 24; d++) {
+            state.doors[d] = payload.doors && payload.doors[d]
+              ? { ...payload.doors[d] }
+              : { type: 'carta', title: '', message: '', photo: '', link: '', audio: '' };
+          }
+          return;
+        } catch (err) {
+          console.warn('Invalid share hash', err);
+        }
+      }
+
+      state.isSharedLink = false;
+      for (let d = 1; d <= 24; d++) {
+        if (!state.doors[d]) {
+          state.doors[d] = DEFAULT_DOORS[d]
+            ? { ...DEFAULT_DOORS[d] }
+            : { type: 'carta', title: '', message: '', photo: '', link: '', audio: '' };
+        }
+      }
+    }
+
+    function saveState() {
+      if (state.isSharedLink) return;
+      try {
+        localStorage.setItem('24puertas_state_v3', JSON.stringify(state));
+      } catch (e) {
+        showToast('Aviso: almacenamiento lleno (usa fotos más ligeras)');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function setAppMode(newMode) {
+      if (state.isSharedLink && newMode === 'edit') {
+        showToast('Este enlace es solo para abrir el calendario de regalo');
+        return;
+      }
+
+      if (newMode === 'gift' && state.password && !giftPasswordUnlocked) {
+        const entered = prompt('Introduce la contraseña para abrir el calendario:');
+        if (entered !== state.password) {
+          showToast('Contraseña incorrecta');
+          return;
+        }
+        giftPasswordUnlocked = true;
+      }
+
+      if (newMode === 'edit') {
+        giftPasswordUnlocked = false;
+      }
+
+      state.mode = newMode;
+      saveState();
+      renderAll();
+      if (newMode === 'gift') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function generateAndCopyShareLink() {
+      const encoded = encodeSharePayload(state);
+      const baseUrl = window.location.href.split('#')[0];
+      const fullLink = `${baseUrl}#gift=${encoded}`;
+
+      const panel = document.getElementById('generatedLinkPanel');
+      const input = document.getElementById('shareLinkInput');
+      const hint = document.getElementById('shareLinkHint');
+
+      input.value = fullLink;
+      panel.classList.remove('hidden');
+
+      if (fullLink.length > 65000) {
+        hint.textContent = 'Nota: el enlace es largo por fotos o audios; si tu app recorta links largos, usa "Descargar copia" en Privacidad.';
+      } else {
+        hint.textContent = 'Enlace listo: al abrirlo se mostrará solo el calendario en grande y sin edición.';
+      }
+
+      copyShareLinkOnly();
+    }
+
+    function copyShareLinkOnly() {
+      const input = document.getElementById('shareLinkInput');
+      if (!input.value) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(() => {
+          showToast('Enlace copiado al portapapeles 🔗');
+        }).catch(() => {
+          input.select();
+          document.execCommand('copy');
+          showToast('Enlace copiado 🔗');
+        });
+      } else {
+        input.select();
+        document.execCommand('copy');
+        showToast('Enlace copiado 🔗');
+      }
+    }
+
+    function updateRecipientName(val) {
+      state.recipient = val.trim() || 'Lucía';
+      document.getElementById('step2NamePreview').textContent = state.recipient;
+      document.getElementById('envelopeRecipientDisplay').textContent = state.recipient;
+      document.getElementById('giftRecipientTitle').textContent = state.recipient;
+      saveState();
+    }
+
+    function setDesign(design) {
+      state.design = design;
+      saveState();
+      renderAll();
+    }
+
+    function setColor(color) {
+      state.color = color;
+      saveState();
+      renderAll();
+    }
+
+    function setDoor24Style(style) {
+      state.door24 = style;
+      saveState();
+      renderAll();
+    }
+
+    function scrollToCalendar() {
+      document.getElementById('calendarWrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function getDoorClasses(day) {
+      const tone = DOOR_TONES[day];
+      const isGreen = state.color === 'verde';
+      let bgClass = '';
+      let textClass = 'text-white';
+      let isLight = false;
+
+      if (day === 24) {
+        if (state.door24 === 'dorada') {
+          bgClass = 'door-24-gold';
+        } else if (state.door24 === 'lazo') {
+          bgClass = isGreen ? 'bg-[#1F513B] ring-2 ring-[#F7E1A0]' : 'bg-[#C81D37] ring-2 ring-[#F7E1A0]';
+        } else {
+          bgClass = isGreen ? 'bg-[#143628] door-24-double' : 'bg-[#6E1423] door-24-double';
+        }
+      } else {
+        if (!isGreen) {
+          if (tone === 'burgundy') bgClass = 'bg-[#5E111D]';
+          if (tone === 'crimson') bgClass = 'bg-[#C81D37]';
+          if (tone === 'rose') bgClass = 'bg-[#E62E4D]';
+          if (tone === 'blush') { bgClass = 'bg-[#F8D3DA]'; textClass = 'text-[#4A0E17]'; isLight = true; }
+          if (tone === 'ivory') { bgClass = 'bg-[#FCF8F5]'; textClass = 'text-[#4A0E17]'; isLight = true; }
+        } else {
+          if (tone === 'burgundy') bgClass = 'bg-[#143628]';
+          if (tone === 'crimson') bgClass = 'bg-[#226346]';
+          if (tone === 'rose') bgClass = 'bg-[#2E825D]';
+          if (tone === 'blush') { bgClass = 'bg-[#D3EAE0]'; textClass = 'text-[#143628]'; isLight = true; }
+          if (tone === 'ivory') { bgClass = 'bg-[#F6FBF8]'; textClass = 'text-[#143628]'; isLight = true; }
+        }
+      }
+
+      let patternClass = '';
+      if (day !== 24) {
+        if (state.design === 'papel') patternClass = 'pattern-wrapping';
+        if (state.design === 'noche') patternClass = 'pattern-night';
+        if (state.design === 'troquelado') patternClass = isLight ? 'pattern-diecut door-light' : 'pattern-diecut';
+      }
+
+      return `${bgClass} ${textClass} ${patternClass}`;
+    }
+
+    function renderGridInto(containerId, gridMode, idPrefix) {
+      const grid = document.getElementById(containerId);
+      if (!grid) return;
+      grid.className = `advent-grid ${state.color === 'verde' ? 'theme-green' : ''}`;
+      grid.innerHTML = '';
+
+      const unlockedMaxDay = getUnlockedDecemberDay();
+      let preparedCount = 0;
+
+      DOOR_ORDER.forEach((day) => {
+        const doorData = state.doors[day];
+        const hasContent = Boolean(doorData && (doorData.title || doorData.message || doorData.photo || doorData.link || doorData.audio));
+        if (hasContent) preparedCount++;
+
+        const isOpened = state.openedDoors.includes(day);
+        const isToday = unlockedMaxDay === day;
+        const unlockedByDate = isDoorUnlockedByDate(day);
+        const isLockedInGiftMode = gridMode === 'gift' && !unlockedByDate;
+
+        const btn = document.createElement('div');
+        btn.id = `${idPrefix}-${day}`;
+        btn.className = `door-card pos-${day} p-2 ${getDoorClasses(day)} ${isToday ? 'ring-2 ring-white shadow-lg' : ''} ${isLockedInGiftMode ? 'door-locked opacity-85' : ''}`;
+        btn.onclick = () => handleDoorClick(day, gridMode, idPrefix);
+
+        if (day === 24) {
+          btn.innerHTML = `
+            <div class="flex items-center justify-between w-full z-10">
+              <span class="text-[9px] font-extrabold tracking-wider uppercase px-1.5 py-0.5 rounded bg-black/15">EL GRAN DÍA</span>
+              ${isLockedInGiftMode ? '<span class="text-[11px] bg-black/25 px-1.5 py-0.5 rounded-full">🔒</span>' : (state.door24 === 'lazo' ? '<span class="text-sm">🎀</span>' : '<span class="text-xs">✦</span>')}
+            </div>
+            ${state.door24 === 'lazo' ? '<div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-3 bg-white/30 pointer-events-none"></div><div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-3 bg-white/30 pointer-events-none"></div>' : ''}
+            <div class="flex items-end justify-between w-full z-10">
+              <span class="font-serif-editorial font-bold text-4xl sm:text-5xl leading-none drop-shadow-xs">24</span>
+              <span class="text-[10px] font-semibold opacity-90">${gridMode === 'edit' ? (hasContent ? '✓ Lista' : '+ Editar') : (isLockedInGiftMode ? '24 dic' : (isOpened ? 'Abierta' : 'Abrir'))}</span>
+            </div>
+          `;
+        } else {
+          let badgeHtml = '';
+          if (gridMode === 'edit') {
+            badgeHtml = `<span class="text-[9px] px-1.5 py-0.5 rounded-full ${hasContent ? 'bg-black/20 font-bold' : 'opacity-60'}">${hasContent ? '✓' : '+'}</span>`;
+          } else if (isToday) {
+            badgeHtml = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-white text-[#4A0E17] shadow-2xs">Hoy</span>`;
+          } else if (isLockedInGiftMode) {
+            badgeHtml = `<span class="text-[10px] opacity-80" title="Bloqueada hasta el ${day} de diciembre">🔒</span>`;
+          } else if (isOpened) {
+            badgeHtml = `<span class="text-[9px] opacity-75">✓</span>`;
+          }
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-end w-full z-10 min-h-[16px]">
+              ${badgeHtml}
+            </div>
+            <div class="flex items-end justify-between w-full z-10">
+              <span class="font-serif-editorial font-bold text-xl sm:text-2xl leading-none">${day}</span>
+            </div>
+          `;
+        }
+
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('progressCounter').textContent = `${preparedCount} de 24 puertas preparadas`;
+      document.getElementById('readyBadge').textContent = `${preparedCount}/24 listas`;
+    }
+
+    function handleDoorClick(day, gridMode, idPrefix) {
+      if (gridMode === 'edit' && !state.isSharedLink) {
+        openEditorModal(day);
+        return;
+      }
+
+      if (!isDoorUnlockedByDate(day)) {
+        const cardEl = document.getElementById(`${idPrefix}-${day}`);
+        if (cardEl) {
+          cardEl.classList.remove('animate-shake');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('animate-shake');
+        }
+        showToast(`🔒 Esta puerta se abrirá el ${day} de diciembre. ¡Aún falta un poquito!`);
+        return;
+      }
+
+      openRevealModal(day);
+    }
+
+    // EDITOR MODAL
+    function openEditorModal(day) {
+      if (state.isSharedLink) return;
+      currentEditingDay = day;
+      const data = state.doors[day];
+      document.getElementById('editorModalTitle').textContent = `Puerta ${day} · ${day} de diciembre`;
+      document.getElementById('editDoorTitle').value = data.title || '';
+      document.getElementById('editDoorMessage').value = data.message || '';
+      document.getElementById('editDoorLink').value = data.link || '';
+
+      tempPhotoData = data.photo || '';
+      if (tempPhotoData) {
+        document.getElementById('editPhotoPreviewImg').src = tempPhotoData;
+        document.getElementById('editPhotoPreviewBox').classList.remove('hidden');
+      } else {
+        document.getElementById('editPhotoPreviewBox').classList.add('hidden');
+      }
+
+      tempAudioData = data.audio || '';
+      const audioEl = document.getElementById('editAudioPreview');
+      if (tempAudioData) {
+        audioEl.src = tempAudioData;
+        audioEl.classList.remove('hidden');
+      } else {
+        audioEl.classList.add('hidden');
+      }
+
+      selectSurpriseType(data.type || 'carta');
+      const modal = document.getElementById('editorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      currentEditingDay = null;
+    }
+
+    function selectSurpriseType(type) {
+      document.querySelectorAll('.stype-btn').forEach((btn) => {
+        const active = btn.dataset.stype === type;
+        btn.className = `stype-btn py-2 rounded-xl border text-[11px] font-semibold flex flex-col items-center gap-0.5 transition-all ${
+          active ? 'bg-[#4A0E17] text-white border-[#4A0E17]' : 'bg-[#F8F3ED] text-[#4A0E17] border-[#4A0E17]/15'
+        }`;
+      });
+      document.getElementById('editorModal').dataset.selectedType = type;
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          tempPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('editPhotoPreviewImg').src = tempPhotoData;
+          document.getElementById('editPhotoPreviewBox').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearDoorPhoto() {
+      tempPhotoData = '';
+      document.getElementById('editDoorPhotoFile').value = '';
+      document.getElementById('editPhotoPreviewBox').classList.add('hidden');
+    }
+
+    async function toggleAudioRecording() {
+      const btn = document.getElementById('btnRecordAudio');
+      const status = document.getElementById('recordStatusText');
+
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        btn.textContent = '● Grabar voz';
+        btn.classList.remove('animate-pulse');
+        status.textContent = 'Audio guardado listo para esta puerta.';
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            tempAudioData = reader.result;
+            const audioEl = document.getElementById('editAudioPreview');
+            audioEl.src = tempAudioData;
+            audioEl.classList.remove('hidden');
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach((t) => t.stop());
+        };
+        mediaRecorder.start();
+        btn.textContent = '■ Detener';
+        btn.classList.add('animate-pulse');
+        status.textContent = 'Grabando... pulsa Detener al terminar.';
+      } catch (err) {
+        showToast('No se pudo acceder al micrófono');
+      }
+    }
+
+    function saveDoorEdits() {
+      if (!currentEditingDay) return;
+      const type = document.getElementById('editorModal').dataset.selectedType || 'carta';
+      state.doors[currentEditingDay] = {
+        type,
+        title: document.getElementById('editDoorTitle').value.trim(),
+        message: document.getElementById('editDoorMessage').value.trim(),
+        photo: tempPhotoData,
+        link: document.getElementById('editDoorLink').value.trim(),
+        audio: tempAudioData
+      };
+      saveState();
+      closeEditorModal();
+      renderAll();
+      showToast(`Puerta ${currentEditingDay} guardada ✨`);
+    }
+
+    // REVEAL MODAL
+    function openRevealModal(day) {
+      if (!state.openedDoors.includes(day)) {
+        state.openedDoors.push(day);
+        saveState();
+        renderAll();
+      }
+
+      const data = state.doors[day] || {};
+      document.getElementById('revealDayBadge').textContent = `${day} DE DICIEMBRE · PARA ${state.recipient.toUpperCase()}`;
+      document.getElementById('revealModalTitle').textContent = data.title || `Sorpresa del día ${day}`;
+
+      const valeBanner = document.getElementById('revealValeBanner');
+      if (data.type === 'vale') {
+        valeBanner.classList.remove('hidden');
+        document.getElementById('revealValeText').textContent = data.title || 'Un plan especial para los dos';
+      } else {
+        valeBanner.classList.add('hidden');
+      }
+
+      const photoWrap = document.getElementById('revealPhotoWrapper');
+      if (data.photo) {
+        document.getElementById('revealPhotoImg').src = data.photo;
+        photoWrap.classList.remove('hidden');
+      } else {
+        photoWrap.classList.add('hidden');
+      }
+
+      document.getElementById('revealMessageText').textContent =
+        data.message || 'Esta puerta guarda un momento especial pensado para ti. ¡Feliz día de diciembre! ♥';
+
+      const audioWrap = document.getElementById('revealAudioWrapper');
+      const audioPlayer = document.getElementById('revealAudioPlayer');
+      if (data.audio) {
+        audioPlayer.src = data.audio;
+        audioWrap.classList.remove('hidden');
+      } else {
+        audioWrap.classList.add('hidden');
+        audioPlayer.pause();
+      }
+
+      const linkBtn = document.getElementById('revealLinkBtn');
+      if (data.link) {
+        linkBtn.href = data.link;
+        linkBtn.classList.remove('hidden');
+      } else {
+        linkBtn.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('revealModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (day === 24) {
+        launchConfetti();
+      }
+    }
+
+    function closeRevealModal() {
+      const modal = document.getElementById('revealModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('revealAudioPlayer').pause();
+    }
+
+    function resetOpenedDoors() {
+      state.openedDoors = [];
+      saveState();
+      renderAll();
+      showToast('Puertas cerradas de nuevo');
+    }
+
+    // IDEAS
+    function setIdeaCategory(cat) {
+      currentIdeaCategory = cat;
+      document.querySelectorAll('.idea-tab').forEach((btn) => {
+        const active = btn.dataset.cat === cat;
+        btn.className = `idea-tab flex-1 py-1.5 rounded-full text-xs font-semibold transition-all ${
+          active ? 'bg-[#4A0E17] text-white shadow-2xs' : 'text-[#4A0E17]'
+        }`;
+      });
+      renderIdeas();
+    }
+
+    function renderIdeas() {
+      const grid = document.getElementById('ideasGrid');
+      const list = INSPIRATION_IDEAS[currentIdeaCategory] || [];
+      grid.innerHTML = '';
+
+      list.forEach((item, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'text-left bg-[#FDFBF7] hover:bg-[#F5ECE2] rounded-2xl p-3.5 border border-[#4A0E17]/10 transition-all flex flex-col justify-between gap-2 shadow-2xs';
+        card.onclick = () => applyIdeaToNextEmptyDoor(item);
+
+        const isDarkTag = idx === 2 || idx === 5;
+        card.innerHTML = `
+          <span class="self-start text-[9px] font-bold px-2 py-0.5 rounded-full ${
+            isDarkTag ? 'bg-[#4A0E17] text-white' : 'bg-[#F2EAE1] text-[#6E1423]'
+          }">${item.tag}</span>
+          <p class="text-xs font-medium text-[#2C1216] leading-snug">${item.text}</p>
+          <span class="text-[10px] font-bold text-[#8A1C2D]">+ Usar idea</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function applyIdeaToNextEmptyDoor(item) {
+      if (state.isSharedLink) return;
+      state.mode = 'edit';
+      let targetDay = 1;
+      for (let d = 1; d <= 24; d++) {
+        const door = state.doors[d];
+        if (!door.title && !door.message) {
+          targetDay = d;
+          break;
+        }
+      }
+      state.doors[targetDay] = {
+        ...state.doors[targetDay],
+        type: item.type,
+        title: item.title,
+        message: item.text
+      };
+      saveState();
+      renderAll();
+      openEditorModal(targetDay);
+      showToast(`Idea añadida a la Puerta ${targetDay}`);
+    }
+
+    // ENVELOPE & SETTINGS
+    function openEnvelopePreview() {
+      document.getElementById('envelopeRecipientDisplay').textContent = state.recipient || 'Lucía';
+      const modal = document.getElementById('envelopeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEnvelopePreview() {
+      const modal = document.getElementById('envelopeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingsPasswordInput').value = state.password || '';
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function savePasswordSetting() {
+      state.password = document.getElementById('settingsPasswordInput').value.trim();
+      saveState();
+      closeSettingsModal();
+      showToast(state.password ? 'Contraseña activada 🔒' : 'Contraseña eliminada');
+    }
+
+    function exportCalendarJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `24puertas-${(state.recipient || 'regalo').toLowerCase().replace(/\s+/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Copia descargada');
+    }
+
+    function importCalendarJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && imported.doors) {
+            state = { ...state, ...imported, mode: 'edit', isSharedLink: false };
+            saveState();
+            renderAll();
+            closeSettingsModal();
+            showToast('Calendario cargado con éxito ✨');
+          }
+        } catch (err) {
+          showToast('Archivo inválido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function launchConfetti() {
+      const colors = ['#D9A74A', '#C81D37', '#F7E1A0', '#FFFFFF', '#2B7A56'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.style.position = 'fixed';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.top = '-12px';
+        piece.style.width = '8px';
+        piece.style.height = '8px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.zIndex = '9999';
+        piece.style.pointerEvents = 'none';
+        document.body.appendChild(piece);
+
+        const duration = 1800 + Math.random() * 1500;
+        piece.animate(
+          [
+            { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+            { transform: `translateY(105vh) rotate(${360 + Math.random() * 360}deg)`, opacity: 0.2 }
+          ],
+          { duration, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' }
+        ).onfinish = () => piece.remove();
+      }
+    }
+
+    function renderAll() {
+      const isPureGiftView = state.mode === 'gift' || state.isSharedLink;
+
+      document.body.classList.toggle('gift-only-view', isPureGiftView);
+      document.body.classList.toggle('pb-24', !isPureGiftView);
+
+      document.getElementById('creatorHeader').classList.toggle('hidden', isPureGiftView);
+      document.getElementById('creatorMain').classList.toggle('hidden', isPureGiftView);
+      document.getElementById('creatorStickyBar').classList.toggle('hidden', isPureGiftView);
+      document.getElementById('giftOnlySection').classList.toggle('hidden', !isPureGiftView);
+
+      document.getElementById('giftRecipientTitle').textContent = state.recipient || 'Lucía';
+      document.getElementById('btnExitGiftLink').classList.toggle('hidden', state.isSharedLink);
+
+      const now = new Date();
+      const month = now.getMonth();
+      const day = now.getDate();
+      const giftPill = document.getElementById('giftDateStatusPill');
+
+      if (month === 11 && day >= 1 && day <= 24) {
+        giftPill.textContent = `🗓️ Hoy es ${day} de diciembre · Puertas 1 al ${day} abiertas`;
+      } else if (month === 11 && day > 24) {
+        giftPill.textContent = '🎄 ¡Todas las puertas están disponibles!';
+      } else {
+        giftPill.textContent = '🔒 Cada puerta se abre el día que le corresponde en diciembre';
+      }
+
+      if (!isPureGiftView) {
+        document.getElementById('recipientInput').value = state.recipient;
+        document.getElementById('step2NamePreview').textContent = state.recipient;
+
+        document.querySelectorAll('#designOptions .pill-opt').forEach((btn) => {
+          const active = btn.dataset.design === state.design;
+          btn.className = `pill-opt flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+            active ? 'bg-[#4A0E17] text-white border-[#4A0E17]' : 'bg-white text-[#2C1216] border-[#4A0E17]/15'
+          }`;
+        });
+
+        document.querySelectorAll('#colorOptions .pill-opt').forEach((btn) => {
+          const active = btn.dataset.color === state.color;
+          btn.className = `pill-opt flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+            active ? 'bg-[#4A0E17] text-white border-[#4A0E17]' : 'bg-white text-[#2C1216] border-[#4A0E17]/15'
+          }`;
+        });
+
+        document.querySelectorAll('#door24Options .pill-opt').forEach((btn) => {
+          const active = btn.dataset.d24 === state.door24;
+          btn.className = `pill-opt flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+            active ? 'bg-[#4A0E17] text-white border-[#4A0E17]' : 'bg-white text-[#2C1216] border-[#4A0E17]/15'
+          }`;
+        });
+
+        renderGridInto('creatorGrid', 'edit', 'edit-door');
+        renderIdeas();
+      } else {
+        renderGridInto('giftGrid', 'gift', 'gift-door');
+      }
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
